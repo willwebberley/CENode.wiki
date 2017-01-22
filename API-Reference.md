@@ -19,43 +19,43 @@ Functions and properties of instances of the CENode class.
 #### `CENode CENode([model1[, model2[, model3 ...]]])`
 Construct a new `CENode` object. This is the only class of the library one should directly instantiate.
 
-`var node = new CENode(model1, model2, ...)`
+`const node = new CENode(model1, model2, ...)`
 
 Constructing this object starts the lifecycle of a CEAgent, whose name is, by default, set to 'Moira'.
 
 Any number of models (string arrays) can be passed upon instantiation in order to pre-populate the node's KB. See the documentation for more details.
 
-#### `[CEInstance] get_instances([concept_type, [recurse]])`
+#### `attachAgent([agent])`
+Spawn a new CEAgent instance to manage cards and policies for this node.
+
+If you pass an `agent` to this, it must be a subclass of `CEAgent`. If no arguments are given, a new Agent (named 'Moira') will be created.
+
+#### `[CEInstance] getInstances([conceptType, [recurse]])`
 Retrieve an array of CEInstances from the node, representing the instances currently known and maintained by the node's KB.
 
 Optionally specify the concept type (str) to retrieve for, and specify whether you'd like to recurse (bool) to get instances of all children of the specified type.
 
-For example, `get_instances('card', true)` returns all instances of concept 'card' and all descendants of the type 'card'.
+For example, `getInstances('card', true)` returns all instances of concept 'card' and all descendants of the type 'card'.
 
 When called without any arguments, this function returns all instances known by the node.
 
-#### `[CEConcept] get_concepts()`
+#### `[CEConcept] getConcepts()`
 Retrieve an array of CEConcepts from the node, representing all of the concepts currently known and maintained by the node's KB.
 
-#### `str guess_next(input)`
-Retrieve a string representing an attempt at a guess of what might be next in the input string. 
-
-For example, if the node knows a concept called 'person', then providing an input such as 'there is a pe' might return 'there is a person named '.
-
-#### `add_sentence(input)`
+#### `addSentence(input)`
 Add a new sentence to be processed by the node. Internally, this function dynamically tries to evaluate the input string in the following order of events. If one stage fails, the function attempts the next:
 
 * Attempt to parse the input string as valid CE. If successful, then this might result in the creation or modification of a concept or instance.
 * Attempt to parse the input string as a question.
 * Attempt to parse the input string as NL.
 
-Internally, the function uses the function `add_ce()`, `ask_question()`, and `add_nl()` and will return the results from these functions directly. Therefore see documentation on these functions for information on returned data. However, this function will not specify if the evaluation passed or failed, as parsing NL will always return some kind of response.
+Internally, the function uses the function `addCE()`, `askQuestion()`, and `addNL()` and will return the results from these functions directly. Therefore see documentation on these functions for information on returned data. However, this function will not specify if the evaluation passed or failed, as parsing NL will always return some kind of response.
 
 This function will evaluate `{now}` and `{uid}` placeholders in the input string to be a timestamp and locally-unique instance ID respectively. Typically, these are used in constructing new cards:
 
 `there is an nl card named 'msg_{uid}' that has the timestamp '{now}' as timestamp and is from the user 'Will' and is to the agent 'Moira' and has 'Hello, world' as content.`
 
-#### `add_ce(input[, dryrun])`
+#### `addCE(input)`
 Add a CE sentence to the node. This may cause the node to create or modify an instance or a concept, and should be the only method used for inserting information into the KB.
 
 This function returns a standard object containing these fields:
@@ -64,9 +64,7 @@ This function returns a standard object containing these fields:
 * `data` - a string representing the response, if any, from the node. If `success` indicates a failure, this value might provide more insight.
 * `result` - where appropriate (e.g. successful), this field will contain the CEConcept or CEInstance that was created or modified as the result of the input CE.
 
-The optional dryrun argument is a boolean that will still evaluate the input and return the same values, but will not actually update the KB. This might be useful for detecting if an input is considered to be valid CE before carrying out an insertion. If the dryrun was successful and a CEConcept or CEInstance would have been created or modified, then a projected object of the relevant type will be returned in `result`.
-
-#### `ask_question(input)`
+#### `askQuestion(input)`
 Queries the node's KB for information about a concept or instance.
 
 This function returns a standard object containing these fields:
@@ -91,22 +89,22 @@ Example questions and responses:
 
 Asking a question will not update the node's KB.
 
-#### `add_nl(input)`
+#### `addNL(input)`
 Add a natural language sentence to be processed by the node. The node's NL-parser will do its best to try and work out what you mean, and will return a response in a familiar format (a standard object with the following fields):
 
 * `data` - If successful, a string representing a valid CE sentence based on the input NL, or an error message if otherwise.
 
 Adding NL will not update the node's KB. However, submitting an NL card containing valid CE will be auto-confirmed by the node's agent.
 
-#### `add_sentences([inputs])`
-Add an array of inputs to be processed by the node. This method simply calls `add_sentence()` on each of the inputs, and will return an array of response objects, whose order maps onto the sentences in the input array.
+#### `addSentences([inputs])`
+Add an array of inputs to be processed by the node. This method simply calls `addSentence()` on each of the inputs, and will return an array of response objects, whose order maps onto the sentences in the input array.
 
-Since `add_sentence()` is used, the inputs can be a mixture of CE, questions, and NL.
+Since `addSentence()` is used, the inputs can be a mixture of CE, questions, and NL.
 
-#### `load_model([model])`
-Add an array of CE inputs to be interpreted by the node. Internally, this calls `add_ce()` on each of the inputs, and returns an array of such responses in the order expressed by the input order.
+#### `loadModel([model])`
+Add an array of CE inputs to be interpreted by the node. Internally, this calls `addCE()` on each of the inputs, and returns an array of such responses in the order expressed by the input order.
 
-#### `reset_all()`
+#### `resetAll()`
 Empty the node's KB of all instances and concepts.
 
 #### `instances` 
@@ -137,7 +135,7 @@ An internally-used ID to help maintain the KB. Generally this can be ignored by 
 #### `instances`
 An array of CEInstances whose type is of the present CEConcept object.
 
-#### `all_instances`
+#### `allInstances`
 An array of CEInstances whose type is of the present CEConcept object, and any of the descendants of the concept.
 
 #### `parents`
@@ -218,15 +216,15 @@ Examples of this difference can be observed in the core CE model shipped with th
 
 If you're unsure on what type of value you're dealing with, ask about the parent concept (e.g. 'what is a card?'), and the response will describe the various properties supported by the concept.
 
-#### `property(label[, with_source])`
+#### `property(label[, withSource])`
 Return the *most recent* value or relationship that has the label with the name specified. If the property is a relationship, then a CEInstance is returned. If it's a value, then either a CEInstance or a string is returned (see the `values` API documentation for more information).
 
-If `with_source` is defined and `true`, then data will be returned in the format: `{source: SOURCE, instance: DATA}`, where `SOURCE` is the source input of the information (e.g. username), if any, and `DATA` is the returned information when used without the `with_source` flag.
+If `withSource` is defined and `true`, then data will be returned in the format: `{source: SOURCE, instance: DATA}`, where `SOURCE` is the source input of the information (e.g. username), if any, and `DATA` is the returned information when used without the `withSource` flag.
 
-#### `properties(label[, with_source])`
+#### `properties(label[, withSource])`
 Return an array of CEInstances or strings representing the values or relationships described by the input label.
 
-As with `property()`, passing a `true` value for `with_source` includes the source input of each piece of information returned, with the output format for each list element as described in the notes for the `property()` function.
+As with `property()`, passing a `true` value for `withSource` includes the source input of each piece of information returned, with the output format for each list element as described in the notes for the `property()` function.
 
 #### `synonyms`
 A list of strings representing alternative names for this instance. Any of these, or the instance's actual name, can be used when addressing this CEInstance.
@@ -248,51 +246,5 @@ Note that calling `properties()` and passing a property name that doesn't yet ex
 
 Functions and properties of the CEAgent class. Each CENode instance will usually have at least one agent spawned to help maintain it.
 
-#### `set_name(name)`
+#### `setName(name)`
 Set the name of the agent to the specified name.
-
-#### `get_name()`
-Get the name string of the agent.
-
-#### `get_last_successful_request()`
-If there are policies in place, this function returns the timestamp representing the time at which the last successful connection to another CENode instance occurred.
-
-Otherwise this returns `0`.
-
-#### `handle_card(card_instance)`
-Normally, applications wouldn't need to access this method directly, but it can be useful for asynchronous card-handling.
-
-This function accepts a fully-constructed CEInstance of a subtype of type card. Currently supported card types include 'ce card', 'nl card', and 'ask card'.
-
-Internally, this function uses the `add_ce()`, `ask_question()`, and `add_nl()`, functions of the agent's CENode (depending on the type of card submitted), and returns the content from these functions directly once parsed.
-
-For example, if you submit an ask card with a question in the content, then expect a response consistent with `node.ask_question(question)`.
-
-Note that the agent will ignore the card if it isn't in the recipient list.
-
-## HTTP API
-
-CENode instances can be run as a web service by invoking them directly as a node app:
-
-```bash
-$ node cenode.js
-```
-
-In these cases, the CEAgent effectively exposes itself to the network and provides HTTP methods to interact with its CENode. Note that the web interface currently only supports minimal interaction with CENode and its components.
-
-### `GET /`
-Download a webpage representing a control panel for carrying out simple maintenance on a CENode.
-
-### `GET /reset`
-Calls the CENode's `reset_all()` function to empty it of instances and concepts.
-
-### `GET /cards`
-Return all cards known by the CENode in line-delimited CE.
-
-### `POST /agent_name`
-Send a string representing a new name to assign the agent.
-
-### `POST /sentences`
-Send a line-delimited set of sentences to be processed by the node. These use the node's `add_sentence()` method, so each sentence can be a question, CE, or NL. 
-
-The method responds by sending back the data field returned by `add_sentence()` in the same order as the input sentences (such that the data in line 3 of the response corresponds to the input sentence in line 3 of the request body).
