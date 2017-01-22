@@ -65,7 +65,7 @@ If you already have Node and NPM installed, then skip this step.
 
 We use NPM to manage dependencies and installation for CENode, and so it should be installed onto your system before continuing.
 
-For example, on macOS, this can be accomplished using `[brew](http://brew.sh)`:
+For example, on macOS, this can be accomplished using [brew](http://brew.sh):
 ```
 $ brew install node
 ```
@@ -81,7 +81,7 @@ $ npm init
 
 ## Installing dependencies
 
-The only dependency our app has (unless you later require more) is `cenode.js` itself, which can be installed using NPM.
+The only dependency our app has (unless you later require more) is CENode itself, which can be installed using NPM.
 ```
 $ npm install --save cenode
 ```
@@ -121,7 +121,7 @@ Create the skeleton of the app by ediing `index.html`:
 
 If you open this page in a web browser, you'll see a plain page aside from the heading and the title.
 
-You can now start to write some code that uses the `cenode.js` library. Start by initialising the library with some core data and attaching and setting the node's local agent name:
+You can now start to write some code that uses the CENode library. Start by initialising the library with some core data and attaching and setting the node's local agent name:
 
 #### `main.js`
 ```javascript
@@ -158,7 +158,7 @@ const myModel = [
 
 Any number of models can be passed to CENode when initialised, e.g.:
 ```javascript
-var node = new CENode(CEModels.core, myModel);
+const node = new CENode(CEModels.core, myModel);
 ```
 
 _(We pass the core model before the custom one, because the `rule` concept is created by the former. If we didn't do this, then the rules we created in our custom model would be ignored. The core model also adds support for CECards, which we'll need to use later.)_
@@ -237,7 +237,7 @@ function pollCards(){
         for(const card of cards){
             if(card.is_to.name == myName && processedCards.indexOf(card.name) == -1){ // If sent to us and is still yet unseen
                 processedCards.push(card.name); // Add this card to the list of 'seen' cards
-                var item = '<li>'+card.content+'</li>';
+                const item = '<li>'+card.content+'</li>';
                 messages.innerHTML = item + messages.innerHTML; // Prepend this new message to our list in the DOM
             }
         }
