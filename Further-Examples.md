@@ -105,7 +105,7 @@ node.instances.card1.content // -> "what is Mycroft?"
 setTimeout(() => {
   for (const card of node.getInstances('card', true)) {
     if (card.is_to.name === 'Will') {
-      card.content // -> "Moira is an agent."
+      card.content // -> "Mycroft is an agent."
     }
   }
 }, 1000); 
