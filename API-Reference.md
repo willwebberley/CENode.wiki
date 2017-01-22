@@ -6,12 +6,6 @@ In this document, the term CENode is used to refer to the entire system (compris
 
 The node maintains a set of concepts and instances, which are represented respectively by the objects of the CEConcept and CEInstance classes.
 
-## Programmatic API
-
-The programmatic API is accessed through `CENode`, `CEAgent`, `CEConcept`, and `CEInstance` classes. A standard CENode application would usually use one `CENode` object, which would be maintained by a single `CEAgent` object, and would provide references to any number of `CEConcept` and `CEInstance` objects.
-
-An application using the library would never instantiate a non-`CENode` CENode object, as this class is itself responsible for generating objects on your behalf.
-
 ### CENode class
 
 Functions and properties of instances of the CENode class.
