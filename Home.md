@@ -16,6 +16,6 @@ If you have used older versions of CENode then follow the guides below to help m
  
 ## More
 
-* Policies (TODO)
+* [Policies](https://github.com/flyingsparx/CENode/wiki/Policies)
 * [Using CEServer](https://github.com/flyingsparx/CENode/wiki/CEServer-Usage)
 * [Full API Reference](https://github.com/flyingsparx/CENode/wiki/API-Reference)
