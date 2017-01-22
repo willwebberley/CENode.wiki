@@ -6,18 +6,19 @@ This document provides a guide for getting started with developing with the CENo
 * The CECard protocol
 * CEStore and CENode goals
 
-The [official documentation](http://cenode.io/documentation.pdf) outlines key use-cases and gives an overview of the APIs exposed by the library. 
+The [official documentation](http://cenode.io/docs/documentation.pdf) outlines key use-cases and gives an overview of the APIs exposed by the library. However, please note that code snippets in this document may be out-of-date.
 
 In this guide, we will use CENode in the setting of a web application that will allow a user to conduct a simple conversation with a local agent. 
 
-## Companion project
+## Context
 
-The code created as a result of this guide has been put together into a complete project that can be used to help illustrate the steps descreibed below.
+In this scenario, the CENode library is used in a client-side webpage. However, the same JavaScript code can be used regardless of where CENode is used (e.g. in a Node app).
 
-The companion project does not really go beyond the instructions in this guide, aside from adding some simple styles.
+## Complete example
 
-The project can be accessed from its [home repository](https://github.com/flyingsparx/CENode-chat).
+A complete example demonstrating the result of this guide is available on the [CENode website](http://cenode.io/demo/index.html). 
 
+The complete example goes no further than the code in this guide, other than to add some simple styling and some instructions on use.
 
 ## Setting up the environment
 
@@ -36,7 +37,6 @@ Within the project, create a further directory for your JavaScript files, and cr
 $ mkdir js
 $ touch index.html
 ```
-
 
 ## Setting up version control
 
@@ -59,15 +59,41 @@ $ git commit -m "Initial commit"
 
 If you have a remote repository you'd like to push to, then you'll need to create one and specify this within Git. Checkout [this guide](https://help.github.com/articles/adding-a-remote) on how to do this with GitHub.
 
+## Installing Node and NPM
+
+If you already have Node and NPM installed, then skip this step.
+
+We use NPM to manage dependencies and installation for CENode, and so it should be installed onto your system before continuing.
+
+For example, on macOS, this can be accomplished using `[brew](http://brew.sh)`:
+```
+$ brew install node
+```
+
+## Setting up a `package.json`
+
+This step is optional, but using a `package.json` file is useful for managing your project, keeping scripts handy and to keep track of dependencies.
+
+To create one, run:
+```
+$ npm init
+```
 
 ## Installing dependencies
 
-The only dependency our app has (unless you later require more) is `cenode.js` itself.
-
-`cenode.js` can be obtained directly from its website at [cenode.io/cenode.js](http://cenode.io/cenode.js). You can use CURL to do this for you:
-```bash
-$ curl -o js/cenode.js http://cenode.io/cenode.js
+The only dependency our app has (unless you later require more) is `cenode.js` itself, which can be installed using NPM.
 ```
+$ npm install --save cenode
+```
+
+The `--save` flag tells NPM to add CENode to your package.json.
+
+NPM modules are installed to a directory called `node_modules`. You should add this directory to your `.gitignore` file to prevent it from being included in your source control:
+```
+$ echo "node_modules/" >> .gitignore
+```
+
+Now, since CENode has been added to your package.json file, the next time you need to pull your project to a new machine, you can simply run `npm install` to add re-all your project dependencies (including CENode).
 
 ## Building out the app
 
@@ -86,7 +112,8 @@ Create the skeleton of the app by ediing `index.html`:
   </head>
   <body>
     <h1>My app</h1>
-    <script src="js/cenode.js"></script>
+    <script src="node_modules/cenode/dist/cenode.min.js"></script>
+    <script src="node_modules/cenode/dist/models.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>
@@ -94,25 +121,28 @@ Create the skeleton of the app by ediing `index.html`:
 
 If you open this page in a web browser, you'll see a plain page aside from the heading and the title.
 
-You can now start to write some code that uses the `cenode.js` library. Start by initialising the library with some core data (see [CENode models](https://github.com/flyingsparx/CENode/blob/master/docs/getting_started.md#cenode-models) below) and setting the node's local agent name:
+You can now start to write some code that uses the `cenode.js` library. Start by initialising the library with some core data and attaching and setting the node's local agent name:
 
 #### `main.js`
 ```javascript
-var node = new CENode(MODELS.CORE);
-node.agent.set_name('agent1');
+const node = new CENode(CEModels.core); // The CEModels object is provided by the 'models.js' file included above
+node.attachAgent(); // Initialise an agent to act on this Node
+node.agent.setName('agent1');
 ```
 
-This code creates an instance of CENode, which in turn spins up a CEAgent, which continuously runs in the background and is able to respond to certain events, as we'll cover later.
+This code creates an instance of CENode and turn spins up a CEAgent, which continuously runs in the background and is able to respond to certain events, as we'll cover later.
+
+Note that we are using standard ES6 syntax here (e.g. `const`). While this is generally fine, some older browsers may not work correctly with this syntax. If this is a problem, then consider reverting to ES5 or use a tool like [babel](https://babeljs.io).
 
 ### CENode models
 
-Notice that we have passed a variable `MODELS.CORE` to the constructor. This model allows the CENode to initialise itself with any key concepts and instances that are required, and means you don't need to manually enter sentences in one at a time in order to achieve the same thing.
+Notice that we have passed a variable `CEModels.core` to the constructor. This model allows the CENode to initialise itself with any key concepts and instances that are required, and means you don't need to manually enter sentences in one at a time in order to achieve the same thing.
 
 These types of models are actually very simple, and are simply a JavaScript array of CE sentences that are fed in _in order_ to the node. You might decide to create your own model for a particular domain that allows the node to have some basic knowledge of the domain's 'world' before you even start working with it.
 
 If, for example, you are using CENode to maintain knowledge about space, you might create your own model for this:
 ```javascript
-var my_model = [
+const myModel = [
   "there is a rule named 'r1' that has 'if the planet C ~ orbits ~ the star D then the star D ~ is orbited by ~ the planet C' as instruction",
   "there is a rule named 'r2' that has 'if the planet C ~ is orbited by ~ the moon D then the moon D ~ orbits ~ the planet C' as instruction",
   "conceptualise a ~ celestial body ~ C",
@@ -128,12 +158,12 @@ var my_model = [
 
 Any number of models can be passed to CENode when initialised, e.g.:
 ```javascript
-var node = new CENode(MODELS.CORE, my_model);
+var node = new CENode(CEModels.core, myModel);
 ```
 
 _(We pass the core model before the custom one, because the `rule` concept is created by the former. If we didn't do this, then the rules we created in our custom model would be ignored. The core model also adds support for CECards, which we'll need to use later.)_
 
-In this guide, we don't _need_ to prepopulate the node if you don't want to, but it might give you and the agent a bit more to talk about if you do.
+We don't _need_ to pre-populate the node in this way if you don't want to, but it might give you and the agent a bit more to talk about if you do.
 
 
 ### Building the messaging interface
@@ -158,20 +188,20 @@ Next, we need to respond to clicks of the button. After the button is pressed, w
 Place this code in `main.js` after the node has been initialised and the agent name has been set. We will declare our own name, grab references to the key DOM elements we'll need to later interact with, and also create a function that responds to button presses.
 #### `main.js`
 ```javascript
-var my_name = 'User';
+const myName = 'User';
 
-var input = document.getElementById('input');
-var button = document.getElementById('send');
-var messages = document.getElementById('messages');
+const input = document.getElementById('input');
+const button = document.getElementById('send');
+const messages = document.getElementById('messages');
 
 button.onclick = function(){
-    var message = input.value;
+    const message = input.value;
     input.value = ''; // blank the input field for new messages
-    var card = "there is a nl card named '{uid}' that is to the agent 'agent1' and is from the individual '"+my_name+"' and has the timestamp '{now}' as timestamp and has '"+message.replace(/'/g, "\\'")+"' as content.";
-    node.add_sentence(card);
+    const card = "there is a nl card named '{uid}' that is to the agent 'agent1' and is from the individual '"+myName+"' and has the timestamp '{now}' as timestamp and has '"+message.replace(/'/g, "\\'")+"' as content.";
+    node.addSentence(card);
 
     // Finally, prepend our message to the list of messages:
-    var item = '<li>'+message+'</li>';
+    const item = '<li>'+message+'</li>';
     messages.innerHTML = item + messages.innerHTML;
 };
 ```
@@ -186,43 +216,42 @@ Now that we are able to input messages to the node, we will need to be able to r
 
 To do so, add the following sentence to a custom model passed to the node during initialisation:
 ```javascript
-var my_model = [
+const myModel = [
     ... 
     "there is a feedback policy named p1 that has 'true' as enabled and has the individual '"+my_name+"' as target and has 'full' as acknowledgement"
     ...
 ];
 ```
-Remember to pass this model to CENode when intialising it along with the core one.
+Remember to pass this model to CENode when initialising it along with the core one.
 
 CEAgents work entirely asynchronously to the rest of the app and the CENode KB itself, and we don't want to block the app whilst we wait for a response. Therefore, we need to write a method that continuously polls the CENode for any cards that the CEAgent may have written back to us.
 
 Let's write a function, below the rest of the code in `main.js` that continually runs, checking for new cards:
 #### `main.js`
 ```javascript
-var processed_cards = []; // A list of cards we've already seen and don't need to process again
+const processedCards = []; // A list of cards we've already seen and don't need to process again
 
-function poll_cards(){
-    setTimeout(function(){
-        var cards = node.get_instances('card', true); // Recursively get any cards the agent knows about
-        for(var i = 0; i < cards.length; i++){
-            var card = cards[i];
-            if(card.is_to.name == my_name && processed_cards.indexOf(card.name) == -1){ // If sent to us and is still yet unseen
-                processed_cards.push(card.name); // Add this card to the list of 'seen' cards
+function pollCards(){
+    setTimeout(() => {
+        const cards = node.getInstances('card', true); // Recursively get any cards the agent knows about
+        for(const card of cards){
+            if(card.is_to.name == myName && processedCards.indexOf(card.name) == -1){ // If sent to us and is still yet unseen
+                processedCards.push(card.name); // Add this card to the list of 'seen' cards
                 var item = '<li>'+card.content+'</li>';
                 messages.innerHTML = item + messages.innerHTML; // Prepend this new message to our list in the DOM
             }
         }
-        poll_cards(); // Restart the method again
+        pollCards(); // Restart the method again
     }, 1000);
 }
 ```
 
-The above function will call itself every 1000 milliseconds (1 second). We need to add one more line to the bottom of the `main.js` script that makes sure the `poll_cards()` repeating function is called when the app starts:
+The above function will call itself every 1000 milliseconds (1 second). We need to add one more line to the bottom of the `main.js` script that makes sure the `pollCards()` repeating function is called when the app starts:
 
 
 #### `main.js`
 ```javascript
-poll_cards();
+pollCards();
 ```
 
 And that's it - we have a very basic app using CENode to support a simple conversation between a human and the machine. Refresh the page in your browser and you should be ready to start talking.
@@ -239,7 +268,7 @@ console.log(card);
 
 Properties such as `name` can be accessed directly, e.g.:
 ```javascript
-var name = card.name;
+const name = card.name;
 ```
  `name` is a name given to the instance. Sometimes this might be a simple identifier (e.g. `msg_23` for instances of type `card`) and sometimes it might be a more human-readable name (e.g. `agent1`).
 
@@ -257,13 +286,13 @@ There are two types of instance values:
 
 Both types of values (e.g. with label 'label') can be retrieved with code similar to (and used above):
 ```javascript
-var value = instance.label;
+const value = instance.label;
 ```
 
 or
 
 ```javascript
-var value = instance.property('label');
+const value = instance.property('label');
 ```
 
 In the case of the former, `value` will contain another instance object, which in turn has its own name, values and relationships.
@@ -274,13 +303,13 @@ With the latter, `value` will simply be a string. An example of this is a `card`
 
 Relationship properties are handled in a very similar way to values, except that all relationship properties refer to another instance object (again with a label called 'label'):
 ```javascript
-var rel = instance.label;
+const rel = instance.label;
 ```
 
 or
 
 ```javascript
-var rel = instance.property('label');
+const rel = instance.property('label');
 ```
 
 As such, `rel` will be an instance object with its own names, values, and relationships. This is why we need to access the `name` property of the instance returned when checking the `is to` relationship above.
@@ -290,6 +319,5 @@ As such, `rel` will be an instance object with its own names, values, and relati
 
 Clearly this is a very basic app that supports simple chat functionality. We haven't added any support for confirming CE that the agent has guessed from our NL inputs (although valid CE will be autoconfirmed by the agent).
 
-Also, the CENode has a 'autocomplete' feature that will try to guess the next word/phrase in the sentence based on your current input. Read the docs to check out the `guess_next()` function for this and try to find a way to include it in the code.
 
-Remember to checkout the [companion project](https://github.com/flyingsparx/CENode-chat) for a complete implementation of the code covered in this guide.
+Remember to checkout the [complete demo](http://cenode.io/demo/index.html) for a complete implementation of the code covered in this guide.
