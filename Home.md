@@ -1,3 +1,20 @@
-Welcome to the CENode wiki.
+# Welcome to the CENode wiki.
 
 Please find resources to help getting started and using the CENode library.
+
+## Getting started
+
+For a complete example use, check out our [Getting Started Guide](https://github.com/flyingsparx/CENode/wiki/Getting-Started-Guide).
+
+## Migrations
+
+If you have used older versions of CENode then follow the guides below to help migrate to newer versions.
+
+* [Migrating to Version 2.x](https://github.com/flyingsparx/CENode/wiki/Migrating-to-Version-2)
+* Migrating to Version 3.x (TODO)
+ 
+## More
+
+* Policies (TODO)
+* Using CEServer (TODO)
+* [Full API Reference](https://github.com/flyingsparx/CENode/wiki/API-Reference)
