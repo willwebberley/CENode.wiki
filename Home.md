@@ -5,7 +5,7 @@ Please find resources to help getting started and using the CENode library.
 ## Getting started
 
 * Beginners should use our [Getting Started Guide](https://github.com/flyingsparx/CENode/wiki/Getting-Started-Guide)
-* Further examples (TODO)
+* [Further examples](https://github.com/flyingsparx/CENode/wiki/Further-Examples)
 
 ## Migrations
 
