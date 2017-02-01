@@ -10,6 +10,10 @@ All functions and fields that before used snake-casing have been translated exac
 
 Please note that CEConcepts and CEInstances still use snake-casing for property names. For example, accessing relationships of a card declared using the CE `... and is to the agent Moira ...` can still be done using `node.instances.card1.is_to`.
 
+## Property removals / additions
+
+In 3.x `node.getConcepts()` has been removed. To obtain an array of `CEConcept`s, instead use `node.concepts` directly.
+
 ## CEAgent
 
 ### Instantiation
