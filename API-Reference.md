@@ -41,9 +41,6 @@ Retrieve an instance from the node by name. This method will return the first in
 
 The second argument is optional. Pass a `CEConcept` object here to scope the lookup to a particular concept type. This is useful for finding an instance that might share a name with another instance and since CENode does not permit two instances of the same concept type with the same name.
 
-#### `[CEConcept] getConcepts()`
-Retrieve an array of CEConcepts from the node, representing all of the concepts currently known and maintained by the node's KB.
-
 #### `CEConcept getConceptById(id)`
 Retrieve a concept from the node by ID.
 
