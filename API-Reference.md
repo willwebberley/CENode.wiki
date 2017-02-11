@@ -24,7 +24,7 @@ Spawn a new CEAgent instance to manage cards and policies for this node.
 
 If you pass an `agent` to this, it must be a subclass of `CEAgent`. If no arguments are given, a new Agent (named 'Moira') will be created.
 
-#### `[CEInstance] getInstances([conceptType, [recurse]])`
+#### `[CEInstance] getInstances([conceptType[, recurse]])`
 Retrieve an array of CEInstances from the node, representing the instances currently known and maintained by the node's KB.
 
 Optionally specify the concept type (str) to retrieve for, and specify whether you'd like to recurse (bool) to get instances of all children of the specified type.
@@ -33,8 +33,22 @@ For example, `getInstances('card', true)` returns all instances of concept 'card
 
 When called without any arguments, this function returns all instances known by the node.
 
+#### `CEInstance getInstanceById(id)`
+Retrieve an instance from the node by ID.
+
+#### `CEInstance getInstanceByName(name[, CEConcept concept])`
+Retrieve an instance from the node by name. This method will return the first instance with the specified name.
+
+The second argument is optional. Pass a `CEConcept` object here to scope the lookup to a particular concept type. This is useful for finding an instance that might share a name with another instance and since CENode does not permit two instances of the same concept type with the same name.
+
 #### `[CEConcept] getConcepts()`
 Retrieve an array of CEConcepts from the node, representing all of the concepts currently known and maintained by the node's KB.
+
+#### `CEConcept getConceptById(id)`
+Retrieve a concept from the node by ID.
+
+#### `CEConcept getConceptByName(name)`
+Retrieve a concept from the node by name. CENode does not permit multiple CEConcept objects with the same name.
 
 #### `addSentence(input)`
 Add a new sentence to be processed by the node. Internally, this function dynamically tries to evaluate the input string in the following order of events. If one stage fails, the function attempts the next:
