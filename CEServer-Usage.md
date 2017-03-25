@@ -1,6 +1,6 @@
 # Using CEServer
 
-The CEServer class is useful for purposes that require interacting with CENode over HTTP. This includes use of some of the policies responsible for inter-node communication.
+The CEServer is useful for interacting with CENode over HTTP.
 
 ## Basic use
 
@@ -8,8 +8,7 @@ The server can be run simply using:
 ```
 $ node src/CEServer.js
 ```
-
-Where `src` is a directory in the root of the `cenode` project when clones from this repository or installed using NPM.
+Where `src` is a directory in the root of the `cenode` project when cloned from this repository or installed using NPM.
 
 When run, a new instance of CENode is created using the `core` and `server` models, and an agent is attached.
 
@@ -29,6 +28,80 @@ The server exposes a simple web interface that can be used to make updates to th
 ## RESTful API
 
 The API contains two key methods. 
+
+## `GET /concepts`
+
+Returns a JSON-encoded list of CEConcept names known by the node. Example response:
+
+```json
+[
+  {
+    "id": "1",
+    "name": "entity"
+  },
+  ...
+]
+```
+
+## `GET /concept?id=:id`
+
+Return more details about a particular CEConcept by providing an ID. Typically this ID might be identified by `GET`ting `/concepts` first. Example response:
+
+```json
+{
+  {  
+   "name":"policy",
+   "ce":"conceptualise a ~ policy ~ P that is a entity and has the value A as ~ enabled ~ and has the agent A as ~ target ~.",
+   "parents":[  
+      {  
+         "name":"entity",
+         "id":1
+      }
+   ],
+   "children":[  
+      {  
+         "name":"tell policy",
+         "id":16
+      },
+      {  
+         "name":"ask policy",
+         "id":17
+      },
+      {  
+         "name":"listen policy",
+         "id":18
+      },
+      {  
+         "name":"listen onbehalfof policy",
+         "id":19
+      },
+      {  
+         "name":"forwardall policy",
+         "id":20
+      },
+      {  
+         "name":"feedback policy",
+         "id":21
+      }
+   ],
+   "instances":[  
+   ],
+   "values":[  
+      {  
+         "label":"enabled",
+         "targetName":0,
+         "targetId":0
+      },
+      {  
+         "label":"target",
+         "targetName":"agent",
+         "targetId":4
+      }
+   ],
+   "relationships":[  
+   ]
+}
+```
 
 ### `POST /sentences`
 
