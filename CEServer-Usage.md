@@ -46,8 +46,7 @@ Return more details about a particular CEConcept by providing an ID. Typically t
 
 `HTTP GET /concept?id=15`
 ```json
-{
-  {  
+{  
    "name":"policy",
    "ce":"conceptualise a ~ policy ~ P that is a entity and has the value A as ~ enabled ~ and has the agent A as ~ target ~.",
    "parents":[  
@@ -143,6 +142,7 @@ Retrieve more detailed information about a specific instance. Example:
 ### `GET /info`
 
 Retrieve some general information about the CENode instance itself. Example:
+
 `HTTP GET /info`
 ```json
 {  
@@ -204,21 +204,46 @@ there is an ask card named card2 that is to the agent Moira and has 'what is ten
 Submit a newline-separated list of CE sentences to the server's node's knowledge base for processing. These could be direct CE or cards for the server's node's agent to process or cards for the server's node to keep hold of for _other_ agents to retrieve and process.
 
 For example:
+
 ```
-$ curl -X POST localhost:5555/sentences -d "there is a person named Fred\nthe person Fred is married to the person Jane"
+HTTP POST /sentences
+
+there is a person named Fred
+the person Fred is married to the person Jane
 ```
 
-### `POST /cards[?agent=agentName]`
+### `POST /cards?agent=:agents`
 
-**Note: We are aware of the semantically incorrect use of `POST` for this resource. The reason is that the body of the request can be too long for standard URL parameters, as explained below.**
+**Note: We are aware of the semantically incorrect use of `POST` for this particular API. The reason is that the body of the request can be too long for standard URL parameters, as explained below.**
 
 Retrieve cards from the server's node's knowledge base. These are returned line-separated.
 
 If the `agent` URL parameter is not provided, then _all_ cards are returned. Otherwise, only return cards that have the agent `agentName` as `is to`. Multiple agents can be specified by comma-separating them. For example `/cards?agent=Moira,Mycroft,Agent4`.
 
-A list of cards to _ignore_ can be sent in the request _body_. This should be a line-separated list of card names that the agent will not return as part of the response regardless of the state of the rest of the request.
+A list of cards to _ignore_ can be sent in the request _body_. This should be a line-separated list of card `name`s that the server will not return as part of the response regardless of the state of the rest of the request.
 
 For example:
+
 ```
-$ curl -X POST "localhost:5555/cards?agent=Mycroft" -d "card1\ncard2\ncard3"   
+HTTP POST /cards?agent=Mycroft
+
+card1
+card2
+card3
+```
+
+### `PUT /reset`
+
+Resets the CENode's knowledge base by emptying it of all known concepts and instances.
+
+`HTTP PUT /reset`
+
+### `PUT /agent/name`
+
+Changes the name of the server's node's agent. The name should be specified in the body of the request. For example:
+
+```
+HTTP PUT /agent/name
+
+Mycroft
 ```
