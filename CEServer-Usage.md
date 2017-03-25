@@ -10,8 +10,6 @@ $ node src/CEServer.js
 ```
 Where `src` is a directory in the root of the `cenode` project when cloned from this repository or installed using NPM.
 
-When run, a new instance of CENode is created using the `core` and `server` models, and an agent is attached.
-
 By default, the server runs on port 5555 with an agent named 'Moira'.
 
 ## Server arguments
@@ -21,6 +19,13 @@ The port and default agent name can be changed using command-line arguments. For
 $ node src/CEServer.js Mycroft 8080
 ```
 
+By default, the server is launched with an empty knowledge base. You may instead prefer to instantiate it with any number of models found in the `models/` directory. For example, to instantiate with both the `core` and `server` models, then issue:
+```
+$ node src/CEServer.js Mycroft 5000 core server
+```
+
+Currently the server does not support instantiation using a custom model. To accomplish this, launch the server using any bundled models that you need and then use `POST /sentences` (documented below) to add more knowledge.
+
 ## Supported APIs
 
 This section lists the HTTP APIs exposed by CEServer, including example responses where appropriate.
@@ -29,7 +34,7 @@ This section lists the HTTP APIs exposed by CEServer, including example response
 
 Returns a JSON-encoded list of CEConcept names known by the node. Example:
 
-`HTTP GET /concepts`
+```HTTP GET /concepts```
 ```json
 [
   {
