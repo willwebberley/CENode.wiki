@@ -21,18 +21,15 @@ The port and default agent name can be changed using command-line arguments. For
 $ node src/CEServer.js Mycroft 8080
 ```
 
-## Web interface
+## Supported APIs
 
-The server exposes a simple web interface that can be used to make updates to the node's knowledge base. This is accessible on the host using the same port as described above using your web browser (e.g. 'http://localhost:5555').
+This section lists the HTTP APIs exposed by CEServer, including example responses where appropriate.
 
-## RESTful API
+### `GET /concepts`
 
-The API contains two key methods. 
+Returns a JSON-encoded list of CEConcept names known by the node. Example:
 
-## `GET /concepts`
-
-Returns a JSON-encoded list of CEConcept names known by the node. Example response:
-
+`HTTP GET /concepts`
 ```json
 [
   {
@@ -43,10 +40,11 @@ Returns a JSON-encoded list of CEConcept names known by the node. Example respon
 ]
 ```
 
-## `GET /concept?id=:id`
+### `GET /concept?id=:id`
 
 Return more details about a particular CEConcept by providing an ID. Typically this ID might be identified by `GET`ting `/concepts` first. Example response:
 
+`HTTP GET /concept?id=15`
 ```json
 {
   {  
@@ -101,6 +99,104 @@ Return more details about a particular CEConcept by providing an ID. Typically t
    "relationships":[  
    ]
 }
+```
+
+### `GET /instances`
+
+Retrieve a list of basic CEInstance information about all node-known instances. Example:
+
+`HTTP GET /instances`
+```json
+[  
+  {  
+    "name":"Moira",
+    "id":1,
+    "conceptName":"agent",
+    "conceptId":4
+  },
+  ...
+]
+```
+
+### `GET /instance?id=:id`
+
+Retrieve more detailed information about a specific instance. Example:
+
+`HTTP GET /instance?id=1`
+```json
+{  
+  "name":"Moira",
+  "conceptName":"agent",
+  "conceptId":4,
+  "ce":"there is a agent named 'Moira'.",
+  "synonyms":[  
+  ],
+  "subConcepts":[  
+  ],
+  "values":[  
+  ],
+  "relationships":[  
+  ]
+}
+```
+
+### `GET /info`
+
+Retrieve some general information about the CENode instance itself. Example:
+`HTTP GET /info`
+```json
+{  
+  "recentInstances":[  
+    {  
+      "name":"Moira",
+      "id":1,
+      "conceptName":"agent",
+      "conceptId":4
+    }
+  ],
+  "recentConcepts":[  
+    {  
+      "name":"entity",
+      "id":1
+    },
+    {  
+      "name":"imageable thing",
+      "id":2
+    },
+    {  
+      "name":"timestamp",
+      "id":3
+    },
+    {  
+      "name":"agent",
+      "id":4
+    }
+  ],
+  "instanceCount":1,
+  "conceptCount":21
+}
+```
+
+### `GET /model`
+
+Retrieve the entire current state of the CENode internal knowledge base in line-separated CE format. This is useful for 'backing-up' the model for use in instantiating another node or to use for other purposes. Example:
+
+`HTTP GET /model`
+```
+conceptualise a ~ entity ~ E
+conceptualise a ~ imageable thing ~ I
+conceptualise a ~ timestamp ~ T
+there is a agent named 'Moira'
+```
+
+### `GET /cards?agent=:agent`
+
+Retrieve a line-separated list of CE cards that are addressed to the specified agent. Example:
+
+`HTTP GET /cards?agent=Moira`
+```
+there is an nl card named card1 that is to the agent Moira and has 'Hello' as content
+there is an ask card named card2 that is to the agent Moira and has 'what is tennis?' as content and is from the agent Mycroft
 ```
 
 ### `POST /sentences`
