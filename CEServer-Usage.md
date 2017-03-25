@@ -34,7 +34,9 @@ This section lists the HTTP APIs exposed by CEServer, including example response
 
 Returns a JSON-encoded list of CEConcept names known by the node. Example:
 
-```HTTP GET /concepts```
+```
+HTTP GET /concepts
+```
 ```json
 [
   {
@@ -49,7 +51,9 @@ Returns a JSON-encoded list of CEConcept names known by the node. Example:
 
 Return more details about a particular CEConcept by providing an ID. Typically this ID might be identified by `GET`ting `/concepts` first. Example response:
 
-`HTTP GET /concept?id=15`
+```
+HTTP GET /concept?id=15
+```
 ```json
 {  
    "name":"policy",
@@ -109,7 +113,9 @@ Return more details about a particular CEConcept by providing an ID. Typically t
 
 Retrieve a list of basic CEInstance information about all node-known instances. Example:
 
-`HTTP GET /instances`
+```
+HTTP GET /instances
+```
 ```json
 [  
   {  
@@ -126,7 +132,9 @@ Retrieve a list of basic CEInstance information about all node-known instances. 
 
 Retrieve more detailed information about a specific instance. Example:
 
-`HTTP GET /instance?id=1`
+```
+HTTP GET /instance?id=1
+```
 ```json
 {  
   "name":"Moira",
@@ -148,7 +156,9 @@ Retrieve more detailed information about a specific instance. Example:
 
 Retrieve some general information about the CENode instance itself. Example:
 
-`HTTP GET /info`
+```
+HTTP GET /info
+```
 ```json
 {  
   "recentInstances":[  
@@ -186,7 +196,9 @@ Retrieve some general information about the CENode instance itself. Example:
 
 Retrieve the entire current state of the CENode internal knowledge base in line-separated CE format. This is useful for 'backing-up' the model for use in instantiating another node or to use for other purposes. Example:
 
-`HTTP GET /model`
+```
+HTTP GET /model
+```
 ```
 conceptualise a ~ entity ~ E
 conceptualise a ~ imageable thing ~ I
@@ -198,7 +210,9 @@ there is a agent named 'Moira'
 
 Retrieve a line-separated list of CE cards that are addressed to the specified agent. Example:
 
-`HTTP GET /cards?agent=Moira`
+```
+HTTP GET /cards?agent=Moira
+```
 ```
 there is an nl card named card1 that is to the agent Moira and has 'Hello' as content
 there is an ask card named card2 that is to the agent Moira and has 'what is tennis?' as content and is from the agent Mycroft
@@ -241,7 +255,9 @@ card3
 
 Resets the CENode's knowledge base by emptying it of all known concepts and instances.
 
-`HTTP PUT /reset`
+```
+HTTP PUT /reset
+```
 
 ### `PUT /agent/name`
 
