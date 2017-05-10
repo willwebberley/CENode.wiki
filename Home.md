@@ -14,8 +14,9 @@ If you have used older versions of CENode then follow the guides below to help m
 * [Migrating to Version 2.x](https://github.com/flyingsparx/CENode/wiki/Migrating-to-Version-2)
 * [Migrating to Version 3.x](https://github.com/flyingsparx/CENode/wiki/Migrating-to-Version-3.x)
  
-## More
+## More artciles
 
 * [Policies](https://github.com/flyingsparx/CENode/wiki/Policies)
+* [Transforms](https://github.com/flyingsparx/CENode/wiki/Transforms)
 * [Using CEServer](https://github.com/flyingsparx/CENode/wiki/CEServer-Usage)
 * [Full API Reference](https://github.com/flyingsparx/CENode/wiki/API-Reference)
