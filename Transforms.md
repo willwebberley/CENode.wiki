@@ -12,11 +12,31 @@ A single instance can use multiple transforms, which are executed "in order", al
 
 Transforms are useful if you sometimes find you are writing lots of repetitive CE or if rules aren't suitable for your particular use case.
 
+## Security and context
+
+Transforms makes use of JavaScript's `eval` function. In many scenarios, using `eval` can be dangerous. 
+
+As such, when running on the server, CENode sandboxes the environment to only the direct properties of the instance the transform is applied to (which is accessible through the `this` keyword). Additionally, individual functions must complete within 30ms, `require()`s are not permitted, and the code is run in a separate VM to the main program.
+
+On a web browser, the function is again limited to the scope of the instance (which, again, is accessible through `this`) and browser "sandboxing" (particularly in browsers such as Chrome and Firefox) further increases the security.
+
+Due to some security concerns around use of `eval`, transforms are disabled by default in new CENode instances. However, they can be enabled at any time after node instantiation by running:
+
+```javascript
+node.transformEngine.enable();
+```
+
 ## Using the `transform` and `transformer` concepts
 
 The `transform` and `transformer` concepts (in the `core` CENode model) make it easy to use transforms in your own implementations.
 
 In this example, we will have a `person` concept which has two values we explicitly define: `first name` and `last name`. We can use a transform to automatically generate a `full name` when one of the first or last name is updated.
+
+Before starting we need to make sure transforms are enabled on our CENode instance:
+
+```javascript
+node.transformEngine.enable();
+```
 
 First, we declare the `person` concept and specify that it is a `transformer` (allowing it to `use` transforms without needing to explicitly declare it):
 
@@ -45,6 +65,19 @@ node.instances.p1.full_name
 // "Jane Smith"
 ```
 
+Now imagine we update Jane's last name:
+
+```
+the person p1 has Jones as last name
+```
+
+If we again inspect the `p1` instance, we can verify that the `full name` attribute was re-evaluated:
+
+```javascript
+node.instances.p1.full_name
+// "Jane Jones"
+```
+
 ## Using a `transform policy`
 
 Directly extending the `transformer` concept is useful in one-off situations, but can be a pain if you want to create lots of instances of the same type that all use the same transform - since it'd involve attaching the transform individually to each instance you create.
@@ -53,9 +86,34 @@ An alternative is to use a _transform policy_, which leverages CENode's agent to
 
 In this example, we will use a transform to generate a human-readable date property on instances of `timestamp`. In the core CENode model, the `timestamp` concept already inherits from `transformer`, and so there isn't much more work for us to do.
 
-Firstly, we need to make sure that there is an agent active on our node instance so that it is able to observe and act on the policy:
+Firstly, we need to make sure that there is an agent active on our node instance so that it is able to observe and act on the policy, and that transforms are enabled:
 
 ```javascript
 node.attachAgent();
+node.transformEngine.enable();
 ```
 
+Next we instantiate a new `transform` instance that will be applied to all of our `timestamp` instances:
+
+```
+there is a transform named t1 that has date as output and has 'new Date(parseInt(this.name))' as transform function
+```
+
+And finally we create a `transform policy`, which instructs the agent to apply transform `t1` to all instances of type `timestamp`:
+
+```
+there is a transform policy named p1 that has timestamp as transform type and has true as enabled and uses the transform t1
+```
+
+Now, if we generate a timestamp as usual:
+
+```
+there is a timestamp named 715263762315
+```
+
+We can see that our transform policy, together with the transform itself, is able to generate us a nice-looking date representing the timestamp:
+
+```javascript
+node.getInstanceByName('715263762315').date
+// Mon Aug 31 1992 13:22:42 GMT+0100 (BST)
+```
