@@ -128,13 +128,18 @@ HTTP GET /instances
 ]
 ```
 
-### `GET /instance?id=:id`
+### `GET /instance?[id=:id,name=:name]`
 
-Retrieve more detailed information about a specific instance. Example:
+Retrieve more detailed information about a specific instance either by ID or name. When querying by name, the first instance with the specified name will be returned. Querying by ID is exact, but the internally-used ID will need to be determined first. Example:
 
 ```
 HTTP GET /instance?id=1
 ```
+or
+```
+HTTP GET /instance?name=Moira
+```
+gives:
 ```json
 {  
   "name":"Moira",
