@@ -1,6 +1,6 @@
 # Transforms
 
-Transforms were introduced in CENode 3.0.9.
+Transforms were introduced in CENode 3.0.12.
 
 Transforms are a feature of CENode that allow instances to change their own properties based on certain conditions. They are similar to Rules, but are slightly more complex and flexible.
 
