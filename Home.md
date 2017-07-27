@@ -2,6 +2,8 @@
 
 Please find resources to help getting started and using the CENode library.
 
+[View changelog](https://github.com/flyingsparx/CENode/wiki/Changelog)
+
 ## Getting started
 
 * Beginners should use our [Getting Started Guide](https://github.com/flyingsparx/CENode/wiki/Getting-Started-Guide)
