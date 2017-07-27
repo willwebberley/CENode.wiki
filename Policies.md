@@ -17,7 +17,7 @@ By default, policies act every few seconds, and can be added/removed/enabled/dis
 
 Tell policies instruct the local agent to forward tell cards addressed to the agent on to another agent at a remote URL.
 
-Tell policies have no effect on cards that are not instances of `tell card` or that are not addressed to the agent on which the policy is active (i.e. using `is to`).
+Tell policies have no effect on cards that are not instances of `tell card` or that are not addressed to the agent on which the policy is active (i.e. using `is to`). Additionally, tell policies will only apply to `tell card` instances that have valid CE as their `content` attribute.
 
 Set up a new tell policy on the local agent like this:
 ```
@@ -35,6 +35,18 @@ Set up a new ask policy on the local agent like this:
 ```
 "there is an agent named agent2 that has '192.168.34.96:5555' as address"
 "there is an ask policy named p1 that has the agent agent2 as target and has true as enabled"
+```
+
+## `gist policy`
+
+Gist policies instruct the local agent to forward gist cards addressed to the agent on to another agent at a remote URL. Since gist cards typically don't result in responses from CENode agents, such a policy is usually setup to provide a one-way communication stream, however such a policy can be used in conjunction with a `listen policy` if a response is expected.
+
+Gist policies have no effect on cards that are not instances of `gist card` or that are not addressed to the agent on which the policy is active.
+
+Set up a new gist policy on the local agent like this:
+```
+"there is an agent named agent2 that has '192.168.34.96:5555' as address"
+"there is a gist policy named p1 that has the agent agent2 as target and has true as enabled"
 ```
 
 ## `listen policy`
