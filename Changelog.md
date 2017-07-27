@@ -6,7 +6,7 @@ Each version recorded below matches an NPM installation candidate.
 
 * Addition of a `gist policy` to the `core` model
 * Addition of a `gist policy` handler, which forwards gist cards to the specified target agent
-* For more information, see [`gist policy`](https://github.com/flyingsparx/CENode/wiki/Policies#ask-policy)
+* For more information, see [`gist policy`](https://github.com/flyingsparx/CENode/wiki/Policies#gist-policy)
 
 ## 3.0.11
 
